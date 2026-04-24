@@ -1,23 +1,68 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Phone, Clock, MapPin, Menu, X } from 'lucide-react';
+import { Phone, Clock, MapPin, Menu, X, User, ChevronDown } from 'lucide-react';
 
-const Header = () => {
+const Header = ({ currentUser, isAuthReady }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const location = useLocation();
+  const profileMenuRef = useRef(null);
+  const scrollTickingRef = useRef(false);
 
   useEffect(() => {
+    const SCROLL_ENTER_THRESHOLD = 90;
+    const SCROLL_EXIT_THRESHOLD = 30;
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      if (scrollTickingRef.current) return;
+      scrollTickingRef.current = true;
+
+      window.requestAnimationFrame(() => {
+        const currentScrollY = window.scrollY;
+
+        setIsScrolled((prev) => {
+          if (!prev && currentScrollY >= SCROLL_ENTER_THRESHOLD) return true;
+          if (prev && currentScrollY <= SCROLL_EXIT_THRESHOLD) return false;
+          return prev;
+        });
+
+        scrollTickingRef.current = false;
+      });
     };
+
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    handleScroll();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
+    setIsProfileMenuOpen(false);
   }, [location]);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const displayName = currentUser?.username || currentUser?.first_name || 'Profile';
+
+  const handleLogoutClick = () => {
+    setIsProfileMenuOpen(false);
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('user');
+    window.location.assign('/');
+  };
 
   const navLinks = [
     { name: 'Home', path: '/' },
@@ -33,9 +78,9 @@ const Header = () => {
   };
 
   return (
-    <header className={`w-full z-50 transition-all duration-300 ${isScrolled ? 'fixed top-0 left-0 shadow-lg' : 'relative'}`}>
+    <header className={`w-full z-50 transition-all duration-300 ${isScrolled ? 'sticky top-0 shadow-xl backdrop-blur-sm bg-white/95' : 'relative'}`}>
       {/* Top Bar */}
-      <div className={`bg-white py-3 border-b border-gray-100 transition-all duration-300 ${isScrolled ? 'hidden' : 'hidden lg:block'}`}>
+      <div className={`bg-white py-3 border-b border-gray-100 transition-all duration-300 overflow-hidden ${isScrolled ? 'max-h-0 opacity-0' : 'max-h-[80px] opacity-100'} hidden lg:block`}>
         <div className="container-custom flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-3xl font-serif text-meddical-navy font-bold tracking-wider">
@@ -108,10 +153,56 @@ const Header = () => {
             ))}
           </ul>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            {!isAuthReady ? null : !currentUser ? (
+              <>
+                <Link 
+                  to="/login" 
+                  className="hidden sm:inline-block text-white font-semibold px-6 py-2 rounded-full hover:text-meddical-accentBlue transition-colors duration-300 text-sm border border-white/20 hover:border-meddical-accentBlue"
+                >
+                  Login
+                </Link>
+                <Link 
+                  to="/signup" 
+                  className="hidden sm:inline-block bg-meddical-lightBlue text-meddical-navy font-semibold px-6 py-2 rounded-full hover:bg-meddical-accentBlue hover:text-white transition-all duration-300 text-sm"
+                >
+                  Sign Up
+                </Link>
+              </>
+            ) : (
+              <div className="relative hidden sm:block" ref={profileMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                  className="flex items-center gap-2 px-2 py-1 rounded-full border border-white/25 hover:border-meddical-accentBlue transition-colors"
+                  aria-label="Open user menu"
+                >
+                  <span className="w-9 h-9 rounded-full bg-meddical-accentBlue text-white flex items-center justify-center">
+                    <User size={18} />
+                  </span>
+                  <ChevronDown size={16} className={`transition-transform ${isProfileMenuOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {isProfileMenuOpen && (
+                  <div className="absolute right-0 mt-3 w-56 rounded-xl bg-white shadow-xl border border-gray-100 overflow-hidden z-50">
+                    <div className="px-4 py-3 border-b border-gray-100">
+                      <p className="text-xs text-gray-500">Signed in as</p>
+                      <p className="text-sm font-semibold text-meddical-navy truncate">{displayName}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleLogoutClick}
+                      className="w-full text-left px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
             <Link 
               to="/appointment" 
-              className="hidden sm:inline-block bg-meddical-lightBlue text-meddical-navy font-semibold px-6 py-2 rounded-full hover:bg-meddical-accentBlue hover:text-white transition-all duration-300 text-sm"
+              className="hidden sm:inline-block bg-meddical-navy text-white font-semibold px-6 py-2 rounded-full hover:bg-meddical-accentBlue transition-all duration-300 text-sm border-2 border-meddical-lightBlue"
             >
               Book Appointment
             </Link>
@@ -146,9 +237,37 @@ const Header = () => {
                 {link.name}
               </Link>
             ))}
+            {!isAuthReady ? null : !currentUser ? (
+              <>
+                <Link 
+                  to="/login" 
+                  className="block text-center text-white font-semibold px-6 py-3 rounded-lg mt-2 text-sm border border-white/20 hover:bg-white/5"
+                >
+                  Login
+                </Link>
+                <Link 
+                  to="/signup" 
+                  className="block text-center bg-meddical-lightBlue text-meddical-navy font-semibold px-6 py-3 rounded-lg mt-1 text-sm"
+                >
+                  Sign Up
+                </Link>
+              </>
+            ) : (
+              <div className="mt-2 rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <p className="text-xs text-gray-300">Signed in as</p>
+                <p className="text-sm font-semibold text-meddical-lightBlue truncate">{displayName}</p>
+                <button
+                  type="button"
+                  onClick={handleLogoutClick}
+                  className="mt-3 w-full text-center text-white font-semibold px-6 py-2 rounded-lg text-sm border border-red-400/60 hover:bg-red-500/20 transition-colors"
+                >
+                  Logout
+                </button>
+              </div>
+            )}
             <Link 
               to="/appointment" 
-              className="block sm:hidden text-center bg-meddical-lightBlue text-meddical-navy font-semibold px-6 py-3 rounded-lg mt-2 text-sm"
+              className="block text-center sm:hidden bg-meddical-lightBlue text-meddical-navy font-semibold px-6 py-3 rounded-lg mt-1 text-sm"
             >
               Book Appointment
             </Link>
