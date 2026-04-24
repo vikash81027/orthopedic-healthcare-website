@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Bone, Dumbbell, Activity, Stethoscope, Syringe, HeartPulse, Microscope, Zap, ArrowRight, CheckCircle2 } from 'lucide-react';
 import SectionHeader from '../components/ui/SectionHeader';
+import { getServices } from '../api';
 
-const services = [
+const defaultServices = [
   {
     icon: <Bone size={36} strokeWidth={1.5} />,
     title: "Joint Replacement",
@@ -63,7 +64,32 @@ const process = [
   { step: "05", title: "Recovery", desc: "Rehabilitation to restore full function." },
 ];
 
+const defaultServiceIcons = [
+  <Bone size={36} strokeWidth={1.5} key="bone" />,
+  <Dumbbell size={36} strokeWidth={1.5} key="dumbbell" />,
+  <Activity size={36} strokeWidth={1.5} key="activity" />,
+  <Stethoscope size={36} strokeWidth={1.5} key="stethoscope" />,
+  <Syringe size={36} strokeWidth={1.5} key="syringe" />,
+  <HeartPulse size={36} strokeWidth={1.5} key="heart" />,
+  <Microscope size={36} strokeWidth={1.5} key="microscope" />,
+  <Zap size={36} strokeWidth={1.5} key="zap" />,
+];
+
 const ServicesPage = () => {
+  const [services, setServices] = useState(defaultServices);
+
+  useEffect(() => {
+    getServices()
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setServices(data);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load services', err);
+      });
+  }, []);
+
   return (
     <>
       <section className="page-hero">
@@ -79,28 +105,36 @@ const ServicesPage = () => {
       <section className="section-padding bg-white">
         <div className="container-custom">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {services.map((service, index) => (
-              <motion.div key={index} className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-meddical-lightBlue group"
-                initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-50px' }} transition={{ duration: 0.4, delay: index * 0.06 }}>
-                <div className="flex gap-6">
-                  <div className="w-16 h-16 shrink-0 bg-meddical-offWhite rounded-2xl flex items-center justify-center text-meddical-accentBlue group-hover:bg-meddical-navy group-hover:text-white transition-colors duration-300">
-                    {service.icon}
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-serif text-meddical-navy mb-3">{service.title}</h3>
-                    <p className="text-gray-600 text-sm leading-relaxed mb-4">{service.description}</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {service.features.map((f, i) => (
-                        <div key={i} className="flex items-center gap-2">
-                          <CheckCircle2 className="text-meddical-accentBlue shrink-0" size={14} />
-                          <span className="text-xs text-gray-700 font-medium">{f}</span>
+            {services.map((service, index) => {
+              const icon = service.icon || defaultServiceIcons[index % defaultServiceIcons.length];
+              const features = service.features || [];
+              const summary = service.description || service.summary || service.category || 'Outstanding orthopedic care.';
+
+              return (
+                <motion.div key={service.id || index} className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-meddical-lightBlue group"
+                  initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-50px' }} transition={{ duration: 0.4, delay: index * 0.06 }}>
+                  <div className="flex gap-6">
+                    <div className="w-16 h-16 shrink-0 bg-meddical-offWhite rounded-2xl flex items-center justify-center text-meddical-accentBlue group-hover:bg-meddical-navy group-hover:text-white transition-colors duration-300">
+                      {icon}
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-serif text-meddical-navy mb-3">{service.title}</h3>
+                      <p className="text-gray-600 text-sm leading-relaxed mb-4">{summary}</p>
+                      {features.length > 0 && (
+                        <div className="grid grid-cols-2 gap-2">
+                          {features.map((f, i) => (
+                            <div key={i} className="flex items-center gap-2">
+                              <CheckCircle2 className="text-meddical-accentBlue shrink-0" size={14} />
+                              <span className="text-xs text-gray-700 font-medium">{f}</span>
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                      )}
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>

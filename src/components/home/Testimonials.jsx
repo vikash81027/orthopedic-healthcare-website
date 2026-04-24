@@ -1,45 +1,57 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 import SectionHeader from '../ui/SectionHeader';
+import { getTestimonials } from '../../api';
+
+const defaultTestimonials = [
+  {
+    name: "Robert Williams",
+    age: 58,
+    procedure: "Total Knee Replacement",
+    rating: 5,
+    text: "After years of chronic knee pain, I finally got my knee replaced at OrthoPlus. Dr. James and his team were phenomenal. Within 3 months, I was walking without a cane. I wish I had done this sooner!",
+    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop"
+  },
+  {
+    name: "Maria Garcia",
+    age: 34,
+    procedure: "ACL Reconstruction",
+    rating: 5,
+    text: "As a competitive soccer player, tearing my ACL was devastating. The sports medicine team at OrthoPlus not only repaired my knee but got me back on the field stronger than ever. The rehab program was top-notch.",
+    image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400&auto=format&fit=crop"
+  },
+  {
+    name: "James Thompson",
+    age: 45,
+    procedure: "Spinal Fusion Surgery",
+    rating: 5,
+    text: "I suffered from debilitating back pain for over a decade. Dr. Chen performed a minimally invasive spinal fusion that changed my life. The care from consultation to recovery was absolutely world-class.",
+    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400&auto=format&fit=crop"
+  },
+  {
+    name: "Linda Chen",
+    age: 62,
+    procedure: "Hip Replacement",
+    rating: 5,
+    text: "My hip replacement surgery at OrthoPlus was seamless. The pre-op preparation, the surgery itself, and the post-op care were all exceptional. I'm now hiking again and enjoying life pain-free!",
+    image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop"
+  }
+];
 
 const Testimonials = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [testimonials, setTestimonials] = useState(defaultTestimonials);
 
-  const testimonials = [
-    {
-      name: "Robert Williams",
-      age: 58,
-      procedure: "Total Knee Replacement",
-      rating: 5,
-      text: "After years of chronic knee pain, I finally got my knee replaced at OrthoPlus. Dr. James and his team were phenomenal. Within 3 months, I was walking without a cane. I wish I had done this sooner!",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop"
-    },
-    {
-      name: "Maria Garcia",
-      age: 34,
-      procedure: "ACL Reconstruction",
-      rating: 5,
-      text: "As a competitive soccer player, tearing my ACL was devastating. The sports medicine team at OrthoPlus not only repaired my knee but got me back on the field stronger than ever. The rehab program was top-notch.",
-      image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400&auto=format&fit=crop"
-    },
-    {
-      name: "James Thompson",
-      age: 45,
-      procedure: "Spinal Fusion Surgery",
-      rating: 5,
-      text: "I suffered from debilitating back pain for over a decade. Dr. Chen performed a minimally invasive spinal fusion that changed my life. The care from consultation to recovery was absolutely world-class.",
-      image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400&auto=format&fit=crop"
-    },
-    {
-      name: "Linda Chen",
-      age: 62,
-      procedure: "Hip Replacement",
-      rating: 5,
-      text: "My hip replacement surgery at OrthoPlus was seamless. The pre-op preparation, the surgery itself, and the post-op care were all exceptional. I'm now hiking again and enjoying life pain-free!",
-      image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop"
-    }
-  ];
+  useEffect(() => {
+    getTestimonials()
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setTestimonials(data);
+        }
+      })
+      .catch((err) => console.error('Failed to load testimonials', err));
+  }, []);
 
   const nextTestimonial = () => {
     setCurrentIndex((prev) => (prev + 1) % testimonials.length);

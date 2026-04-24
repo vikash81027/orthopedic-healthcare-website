@@ -1,17 +1,30 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Phone, Mail, MapPin, Clock, Send } from 'lucide-react';
+import { submitContact } from '../api';
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
+  const [status, setStatus] = useState(null);
+  const [error, setError] = useState('');
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert('Thank you! Your message has been sent. We will get back to you shortly.');
+    setStatus(null);
+    setError('');
+
+    try {
+      await submitContact(formData);
+      setStatus('success');
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (err) {
+      setStatus('error');
+      setError(err.message || 'Unable to send message.');
+    }
   };
 
   const contactInfo = [
@@ -89,6 +102,16 @@ const ContactPage = () => {
                   <Send size={18} /> Send Message
                 </button>
               </form>
+              {status === 'success' && (
+                <div className="mt-5 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+                  Thank you! Your message has been sent successfully.
+                </div>
+              )}
+              {status === 'error' && (
+                <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                  {error}
+                </div>
+              )}
             </motion.div>
 
             {/* Map */}

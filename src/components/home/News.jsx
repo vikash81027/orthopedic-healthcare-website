@@ -1,38 +1,52 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, User, Eye, Heart, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import SectionHeader from '../ui/SectionHeader';
+import { getNews } from '../../api';
+
+const defaultArticles = [
+  {
+    title: "5 Signs You May Need a Joint Replacement",
+    image: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=800&auto=format&fit=crop",
+    date: "March 15, 2024",
+    author: "Dr. R. James",
+    views: 1240,
+    likes: 186,
+    category: "Joint Health",
+  },
+  {
+    title: "How to Prevent Sports Injuries: Expert Tips",
+    image: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=800&auto=format&fit=crop",
+    date: "March 10, 2024",
+    author: "Dr. S. Johnson",
+    views: 980,
+    likes: 142,
+    category: "Sports Medicine",
+  },
+  {
+    title: "Understanding Arthritis: Causes & Modern Treatments",
+    image: "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?q=80&w=800&auto=format&fit=crop",
+    date: "February 28, 2024",
+    author: "Dr. M. Chen",
+    views: 856,
+    likes: 128,
+    category: "Arthritis",
+  },
+];
 
 const News = () => {
-  const articles = [
-    {
-      title: "5 Signs You May Need a Joint Replacement",
-      image: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=800&auto=format&fit=crop",
-      date: "March 15, 2024",
-      author: "Dr. R. James",
-      views: 1240,
-      likes: 186,
-      category: "Joint Health"
-    },
-    {
-      title: "How to Prevent Sports Injuries: Expert Tips",
-      image: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=800&auto=format&fit=crop",
-      date: "March 10, 2024",
-      author: "Dr. S. Johnson",
-      views: 980,
-      likes: 142,
-      category: "Sports Medicine"
-    },
-    {
-      title: "Understanding Arthritis: Causes & Modern Treatments",
-      image: "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?q=80&w=800&auto=format&fit=crop",
-      date: "February 28, 2024",
-      author: "Dr. M. Chen",
-      views: 856,
-      likes: 128,
-      category: "Arthritis"
-    }
-  ];
+  const [articles, setArticles] = useState(defaultArticles);
+
+  useEffect(() => {
+    getNews()
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setArticles(data);
+        }
+      })
+      .catch((err) => console.error('Failed to load news', err));
+  }, []);
 
   return (
     <section id="news" className="section-padding bg-white">
@@ -84,16 +98,23 @@ const News = () => {
                 
                 <div className="flex items-center justify-between pt-4 border-t border-gray-100">
                   <div className="flex items-center gap-4 text-xs text-gray-500">
-                    <div className="flex items-center gap-1">
-                      <Eye size={14} /> {article.views}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Heart size={14} className="text-red-400" /> {article.likes}
-                    </div>
+                    {article.views && (
+                      <div className="flex items-center gap-1">
+                        <Eye size={14} /> {article.views}
+                      </div>
+                    )}
+                    {article.likes && (
+                      <div className="flex items-center gap-1">
+                        <Heart size={14} className="text-red-400" /> {article.likes}
+                      </div>
+                    )}
                   </div>
-                  <button className="flex items-center gap-1.5 text-xs font-bold text-meddical-navy hover:text-meddical-accentBlue transition-colors">
+                  <Link
+                    to={`/article/${index}`}
+                    className="flex items-center gap-1.5 text-xs font-bold text-meddical-navy hover:text-meddical-accentBlue transition-colors"
+                  >
                     Read More <ArrowRight size={14} />
-                  </button>
+                  </Link>
                 </div>
               </div>
             </motion.div>

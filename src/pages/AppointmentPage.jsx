@@ -1,24 +1,81 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, User, Mail, Phone, FileText, Stethoscope, CheckCircle2 } from 'lucide-react';
+import { getDoctors, getServices, createAppointment } from '../api';
 
 const AppointmentPage = () => {
   const [formData, setFormData] = useState({
-    name: '', email: '', phone: '', date: '', time: '', department: '', doctor: '', message: ''
+    name: '', email: '', phone: '', date: '', time: '', service_id: '', doctor_id: '', message: ''
   });
+  const [services, setServices] = useState([]);
+  const [doctors, setDoctors] = useState([]);
+  const [status, setStatus] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    getServices().then(setServices).catch((err) => console.error('Service load error:', err));
+    getDoctors().then(setDoctors).catch((err) => console.error('Doctor load error:', err));
+  }, []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    alert('Appointment request submitted! We will contact you shortly to confirm.');
+  const parseTime = (value) => {
+    const [time, period] = value.split(' ');
+    if (!time || !period) return null;
+    let [hours, minutes] = time.split(':').map(Number);
+    if (period === 'PM' && hours !== 12) hours += 12;
+    if (period === 'AM' && hours === 12) hours = 0;
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
   };
 
-  const departments = ["Joint Replacement", "Sports Medicine", "Spine Surgery", "Fracture Care", "Arthroscopy", "Physical Therapy", "Pain Management"];
-  const doctors = ["Dr. Richard James", "Dr. Sarah Johnson", "Dr. Michael Chen", "Dr. Emily Roberts", "Dr. David Kim", "Dr. Lisa Patel"];
-  const timeSlots = ["09:00 AM", "09:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "02:00 PM", "02:30 PM", "03:00 PM", "03:30 PM", "04:00 PM", "04:30 PM"];
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus(null);
+    setError('');
+
+    if (!formData.date || !formData.time) {
+      setStatus('error');
+      setError('Please select both a preferred date and time.');
+      return;
+    }
+
+    const time = parseTime(formData.time);
+    if (!time) {
+      setStatus('error');
+      setError('Please select a valid time slot.');
+      return;
+    }
+
+    const appointmentDatetime = new Date(`${formData.date}T${time}:00`).toISOString();
+
+    const payload = {
+      patient_name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      doctor_id: formData.doctor_id ? Number(formData.doctor_id) : null,
+      service_id: formData.service_id ? Number(formData.service_id) : null,
+      appointment_datetime: appointmentDatetime,
+      notes: `${formData.message || ''}`,
+    };
+
+    try {
+      await createAppointment(payload);
+      setStatus('success');
+      setFormData({ name: '', email: '', phone: '', date: '', time: '', service_id: '', doctor_id: '', message: '' });
+    } catch (err) {
+      setStatus('error');
+      setError(err.message || 'Failed to submit appointment request.');
+    }
+  };
+
+  const timeSlots = [
+    "09:00 AM", "09:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
+    "12:00 PM", "12:30 PM", "01:00 PM", "01:30 PM", "02:00 PM", "02:30 PM",
+    "03:00 PM", "03:30 PM", "04:00 PM", "04:30 PM", "05:00 PM", "05:30 PM",
+    "06:00 PM", "06:30 PM", "07:00 PM", "07:30 PM", "08:00 PM"
+  ];
 
   return (
     <>
@@ -86,13 +143,28 @@ const AppointmentPage = () => {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-meddical-navy mb-2">Department</label>
+                    <label className="block text-sm font-medium text-meddical-navy mb-2">Choose Service</label>
                     <div className="relative">
                       <Stethoscope size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-                      <select name="department" value={formData.department} onChange={handleChange}
-                        className="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-meddical-accentBlue focus:ring-1 focus:ring-meddical-accentBlue text-sm appearance-none bg-white transition-colors" id="input-department">
-                        <option value="">Select Department</option>
-                        {departments.map((d) => <option key={d} value={d}>{d}</option>)}
+                      <select name="service_id" value={formData.service_id} onChange={handleChange}
+                        className="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-meddical-accentBlue focus:ring-1 focus:ring-meddical-accentBlue text-sm appearance-none bg-white transition-colors" id="input-service">
+                        <option value="">Select Service</option>
+                        {services.map((service) => (
+                          <option key={service.id} value={service.id}>{service.title}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-meddical-navy mb-2">Choose Doctor</label>
+                    <div className="relative">
+                      <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                      <select name="doctor_id" value={formData.doctor_id} onChange={handleChange}
+                        className="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-meddical-accentBlue focus:ring-1 focus:ring-meddical-accentBlue text-sm appearance-none bg-white transition-colors" id="input-doctor">
+                        <option value="">Select Doctor</option>
+                        {doctors.map((doctor) => (
+                          <option key={doctor.id} value={doctor.id}>{doctor.name}</option>
+                        ))}
                       </select>
                     </div>
                   </div>
@@ -108,6 +180,16 @@ const AppointmentPage = () => {
                 <button type="submit" className="w-full md:w-auto bg-meddical-navy text-white font-semibold px-10 py-3.5 rounded-full hover:bg-meddical-accentBlue transition-all duration-300 shadow-lg" id="submit-appointment">
                   Submit Appointment Request
                 </button>
+                {status === 'success' && (
+                  <div className="mt-5 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+                    Appointment request submitted successfully. We will contact you soon.
+                  </div>
+                )}
+                {status === 'error' && (
+                  <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                    {error}
+                  </div>
+                )}
               </form>
             </motion.div>
 

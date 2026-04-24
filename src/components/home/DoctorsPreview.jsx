@@ -14,7 +14,7 @@ const DoctorsPreview = () => {
     {
       name: "Dr. Sarah Johnson",
       specialty: "Sports Medicine Expert",
-      image: "https://images.unsplash.com/photo-1594824432257-f67b43a943a4?q=80&w=800&auto=format&fit=crop"
+      image: "https://images.squarespace-cdn.com/content/v1/6015b67960bac64bcb525b15/2e55d8e5-6763-4a55-9d64-390b0b976ff4/sarah-johnson-edina-orthopedic-physical-therapist?format=2500w"
     },
     {
       name: "Dr. Michael Chen",

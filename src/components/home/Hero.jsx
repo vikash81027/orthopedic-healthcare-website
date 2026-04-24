@@ -5,15 +5,13 @@ import { Calendar, Phone, MapPin, ArrowRight, Shield } from 'lucide-react';
 
 const Hero = () => {
   return (
-    <section className="relative bg-gradient-to-br from-meddical-offWhite via-white to-meddical-lightBlue/30 pt-16 pb-32 lg:pt-24 lg:pb-48 overflow-hidden">
+    <section className="relative bg-gradient-to-br from-meddical-offWhite via-white to-meddical-lightBlue/30 pt-16 pb-32 lg:pt-24 lg:pb-72 overflow-visible">
       {/* Background decorations */}
       <div className="absolute top-0 right-0 w-1/2 h-full bg-meddical-lightBlue opacity-10 rounded-bl-[120px] -z-0" />
       <div className="absolute top-20 right-20 w-72 h-72 bg-meddical-accentBlue/5 rounded-full blur-3xl" />
       <div className="absolute bottom-20 left-10 w-48 h-48 bg-meddical-navy/5 rounded-full blur-2xl" />
       
       {/* Floating shapes */}
-      <div className="absolute top-32 right-1/4 w-3 h-3 bg-meddical-accentBlue rounded-full animate-float opacity-40 hidden lg:block" />
-      <div className="absolute bottom-40 right-1/3 w-2 h-2 bg-meddical-navy rounded-full animate-float opacity-30 hidden lg:block" style={{ animationDelay: '2s' }} />
 
       <div className="container-custom relative z-10">
         <div className="flex flex-col lg:flex-row items-center gap-12">
@@ -96,7 +94,7 @@ const Hero = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-0 rounded-2xl overflow-hidden shadow-2xl mx-4">
           
           {/* Card 1 - Book Appointment */}
-          <Link to="/appointment" className="bg-meddical-lightBlue p-8 flex flex-col items-start hover:bg-meddical-navy transition-colors duration-300 group">
+          <Link to="/appointment" className="bg-meddical-lightBlue p-8 flex flex-col items-start hover:bg-meddical-navy transition-all duration-300 transform hover:-translate-y-1 group">
             <h3 className="text-xl font-serif mb-3 flex items-center gap-2 text-meddical-navy group-hover:text-white">
               <Calendar className="text-meddical-navy group-hover:text-meddical-lightBlue transition-colors" />
               Book an Appointment
@@ -110,7 +108,7 @@ const Hero = () => {
           </Link>
 
           {/* Card 2 - Emergency */}
-          <div className="bg-meddical-navy text-white p-8 flex flex-col items-start">
+          <div className="bg-meddical-navy text-white p-8 flex flex-col items-start transition-all duration-300 hover:-translate-y-1">
             <h3 className="text-xl font-serif mb-3 flex items-center gap-2 text-white">
               <Phone className="text-meddical-lightBlue" />
               Emergency Case
@@ -122,7 +120,7 @@ const Hero = () => {
           </div>
 
           {/* Card 3 - Location */}
-          <Link to="/contact" className="bg-meddical-accentBlue text-white p-8 flex flex-col items-start hover:bg-[#1285c7] transition-colors duration-300 group">
+          <Link to="/contact" className="bg-meddical-accentBlue text-white p-8 flex flex-col items-start hover:bg-[#1285c7] transition-all duration-300 transform hover:-translate-y-1 group">
             <h3 className="text-xl font-serif mb-3 flex items-center gap-2 text-white">
               <MapPin className="text-white" />
               Find Location
